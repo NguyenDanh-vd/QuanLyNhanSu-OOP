@@ -1,0 +1,98 @@
+#include "QuanLyNhanSu.h"
+#include <iostream>
+#include <iomanip>
+
+QuanLyNhanSu::~QuanLyNhanSu() {
+    for (NhanVien* nv : danhSach) {
+        delete nv;
+    }
+    danhSach.clear();
+}
+
+bool QuanLyNhanSu::tonTaiMaNV(const std::string& maNV) const {
+    for (const NhanVien* nv : danhSach) {
+        if (nv->getMaNV() == maNV) return true;
+    }
+    return false;
+}
+
+bool QuanLyNhanSu::themNhanVien(NhanVien* nv) {
+    if (nv == nullptr) return false;
+    if (tonTaiMaNV(nv->getMaNV())) {
+        delete nv; // Tranh ro ri bo nho neu them trung ma
+        return false;
+    }
+    danhSach.push_back(nv);
+    return true;
+}
+
+void QuanLyNhanSu::hienThiTatCa() const {
+    if (danhSach.empty()) {
+        std::cout << "Danh sach nhan vien dang trong!\n";
+        return;
+    }
+    std::cout << std::left
+              << std::setw(10) << "Ma NV"
+              << std::setw(22) << "Ho Ten"
+              << std::setw(15) << "Phong Ban"
+              << std::setw(15) << "Loai NV"
+              << "Thong tin & Luong\n";
+    std::cout << std::string(85, '-') << "\n";
+
+    for (const NhanVien* nv : danhSach) {
+        nv->hienThi(); // Goi ham ao (da hinh)
+        std::cout << "\n";
+    }
+}
+
+// === TV1: Bo sung du lieu mau sau khi cac thanh vien xong class con ===
+void QuanLyNhanSu::taoDuLieuMau() {
+    // TODO: Include cac file .h cua TV2-TV5 va goi themNhanVien(new ...)
+}
+
+// === TV2: Sap xep danh sach ===
+void QuanLyNhanSu::sapXepTheoLuongGiamDan() {
+    // TODO (TV2): Cai dat sap xep giam dan theo nv->tinhLuong()
+}
+
+void QuanLyNhanSu::sapXepTheoTen() {
+    // TODO (TV2): Cai dat sap xep tang dan theo nv->getHoTen()
+}
+
+// === TV3: Tim kiem & Loc ===
+void QuanLyNhanSu::timTheoMa(const std::string& maNV) const {
+    // TODO (TV3): Tim va hien thi nhan vien theo ma
+}
+
+void QuanLyNhanSu::timTheoTen(const std::string& tuKhoa) const {
+    // TODO (TV3): Tim gan dung theo ten
+}
+
+void QuanLyNhanSu::locTheoLoai(const std::string& loaiNV) const {
+    // TODO (TV3): Loc theo nv->getLoaiNV()
+}
+
+// === TV4: Thong ke & Bao cao ===
+double QuanLyNhanSu::tinhTongQuyLuong() const {
+    // TODO (TV4): Cong don nv->tinhLuong()
+    return 0.0;
+}
+
+void QuanLyNhanSu::thongKeLuongTheoLoai() const {
+    // TODO (TV4): Thong ke tong luong theo tung loai NV (khong dung if/switch phan loai)
+}
+
+void QuanLyNhanSu::hienThiLuongCaoNhatThapNhat() const {
+    // TODO (TV4): Tim NV luong cao nhat va thap nhat
+}
+
+// === TV5: Doc / Ghi file ===
+bool QuanLyNhanSu::luuFileCSV(const std::string& tenFile) const {
+    // TODO (TV5): Luu danh sach ra file CSV
+    return false;
+}
+
+bool QuanLyNhanSu::docFileCSV(const std::string& tenFile) {
+    // TODO (TV5): Doc danh sach tu file CSV
+    return false;
+}
