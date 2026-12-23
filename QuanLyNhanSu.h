@@ -1,4 +1,5 @@
-#pragma once
+#ifndef QLNS_H
+#define QLNS_H
 #include <vector>
 #include <string>
 #include "NhanVien.h"
@@ -36,3 +37,5 @@ public:
     bool luuFileCSV(const std::string& tenFile) const;
     bool docFileCSV(const std::string& tenFile);
 };
+
+#endif // QLNS_H

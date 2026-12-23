@@ -1,4 +1,5 @@
-#pragma once
+#ifndef NHANVIEN_H
+#define NHANVIEN_H
 #include <string>
 #include <iostream>
 
@@ -27,3 +28,5 @@ public:
     virtual std::string getLoaiNV() const = 0;     // Tra ve: "Full-Time", "Part-Time", ...
     virtual void hienThi() const;                  // Lop con co the override bo sung
 };
+
+#endif // NHANVIEN_H
