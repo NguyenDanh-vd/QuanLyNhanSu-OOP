@@ -1,7 +1,7 @@
 #include "QuanLyNhanSu.h"
 #include <iostream>
 #include <iomanip>
-
+#include <map>
 QuanLyNhanSu::~QuanLyNhanSu() {
     for (NhanVien* nv : danhSach) {
         delete nv;
@@ -73,18 +73,83 @@ void QuanLyNhanSu::locTheoLoai(const std::string& loaiNV) const {
 }
 
 // === TV4: Thong ke & Bao cao ===
-double QuanLyNhanSu::tinhTongQuyLuong() const {
+double QuanLyNhanSu::tinhTongQuyLuong() const
+{
     // TODO (TV4): Cong don nv->tinhLuong()
-    return 0.0;
+    double tong = 0.0;
+    for (const NhanVien *nv : danhSach)
+    {
+        if (nv != nullptr)
+        {
+            tong += nv->tinhLuong();
+        }
+    }
+    return tong;
 }
 
-void QuanLyNhanSu::thongKeLuongTheoLoai() const {
+void QuanLyNhanSu::thongKeLuongTheoLoai() const
+{
     // TODO (TV4): Thong ke tong luong theo tung loai NV (khong dung if/switch phan loai)
+    if (danhSach.empty())
+    {
+        std::cout << "Danh sach nhan vien dang trong, khong co du lieu thong ke!\n";
+        return;
+    }
+
+    std::map<std::string, double> bangThongKe;
+    for (const NhanVien *nv : danhSach)
+    {
+        if (nv != nullptr)
+        {
+            bangThongKe[nv->getLoaiNV()] += nv->tinhLuong();
+        }
+    }
+
+    std::cout << std::fixed << std::setprecision(0);
+    std::cout << "=== THONG KE QUY LUONG THEO LOAI NHAN VIEN ===\n";
+    for (const auto &[loai, tongLuong] : bangThongKe)
+    {
+        std::cout << "- " << std::left << std::setw(18) << loai
+                  << ": " << tongLuong << " VND\n";
+    }
+    std::cout << "----------------------------------------------\n";
+    std::cout << "- Tong cong         : " << tinhTongQuyLuong() << " VND\n";
 }
 
-void QuanLyNhanSu::hienThiLuongCaoNhatThapNhat() const {
+void QuanLyNhanSu::hienThiLuongCaoNhatThapNhat() const
+{
     // TODO (TV4): Tim NV luong cao nhat va thap nhat
+    if (danhSach.empty())
+    {
+        std::cout << "Danh sach nhan vien dang trong!\n";
+        return;
+    }
+
+    const NhanVien *nvMax = danhSach[0];
+    const NhanVien *nvMin = danhSach[0];
+
+    for (const NhanVien *nv : danhSach)
+    {
+        if (nv == nullptr)
+            continue;
+        if (nv->tinhLuong() > nvMax->tinhLuong())
+        {
+            nvMax = nv;
+        }
+        if (nv->tinhLuong() < nvMin->tinhLuong())
+        {
+            nvMin = nv;
+        }
+    }
+
+    std::cout << std::fixed << std::setprecision(0);
+    std::cout << "=== NHAN VIEN LUONG CAO NHAT ===\n";
+    nvMax->hienThi();
+    std::cout << "\n\n=== NHAN VIEN LUONG THAP NHAT ===\n";
+    nvMin->hienThi();
+    std::cout << "\n";
 }
+
 
 // === TV5: Doc / Ghi file ===
 bool QuanLyNhanSu::luuFileCSV(const std::string& tenFile) const {
