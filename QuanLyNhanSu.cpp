@@ -1,4 +1,3 @@
-
 #include "QuanLyNhanSu.h"
 #include <iostream>
 #include <iomanip>
@@ -62,6 +61,7 @@ void QuanLyNhanSu::sapXepTheoTen() {
 }
 
 // === TV3: Tim kiem & Loc ===
+// 1. Tim chinh xac theo ma NV (tim thay la dung ngay vi ma NV khong trung)
 void QuanLyNhanSu::timTheoMa(const std::string& maNV) const {
     for (const NhanVien* nv : danhSach) {
         if (nv->getMaNV() == maNV) {
@@ -73,6 +73,7 @@ void QuanLyNhanSu::timTheoMa(const std::string& maNV) const {
     std::cout << "Khong tim thay nhan vien!\n";
 }
 
+// 2. Tim gan dung theo ten (dung find de kiem tra ten co chua tu khoa hay khong)
 void QuanLyNhanSu::timTheoTen(const std::string& tuKhoa) const {
     bool timThay = false;
 
@@ -89,11 +90,35 @@ void QuanLyNhanSu::timTheoTen(const std::string& tuKhoa) const {
     }
 }
 
+// 3. Loc theo loai nhan vien (goi ham ao getLoaiNV() - da hinh)
 void QuanLyNhanSu::locTheoLoai(const std::string& loaiNV) const {
     bool timThay = false;
 
     for (const NhanVien* nv : danhSach) {
         if (nv->getLoaiNV() == loaiNV) {
+            nv->hienThi();
+            std::cout << "\n";
+            timThay = true;
+        }
+    }
+
+    if (!timThay) {
+        std::cout << "Khong tim thay nhan vien!\n";
+    }
+}
+
+// 4. Loc theo khoang luong [luongMin, luongMax]
+void QuanLyNhanSu::locTheoKhoangLuong(double luongMin, double luongMax) const {
+    if (luongMin < 0 || luongMax < 0 || luongMin > luongMax) {
+        std::cout << "Khoang luong khong hop le!\n";
+        return;
+    }
+
+    bool timThay = false;
+
+    for (const NhanVien* nv : danhSach) {
+        double luong = nv->tinhLuong(); // Goi ham ao tinhLuong() (da hinh)
+        if (luong >= luongMin && luong <= luongMax) {
             nv->hienThi();
             std::cout << "\n";
             timThay = true;
