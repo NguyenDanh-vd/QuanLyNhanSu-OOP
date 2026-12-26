@@ -1,7 +1,9 @@
+
 #include "QuanLyNhanSu.h"
 #include <iostream>
 #include <iomanip>
 #include <map>
+
 QuanLyNhanSu::~QuanLyNhanSu() {
     for (NhanVien* nv : danhSach) {
         delete nv;
@@ -61,15 +63,46 @@ void QuanLyNhanSu::sapXepTheoTen() {
 
 // === TV3: Tim kiem & Loc ===
 void QuanLyNhanSu::timTheoMa(const std::string& maNV) const {
-    // TODO (TV3): Tim va hien thi nhan vien theo ma
+    for (const NhanVien* nv : danhSach) {
+        if (nv->getMaNV() == maNV) {
+            nv->hienThi();
+            std::cout << "\n";
+            return;
+        }
+    }
+    std::cout << "Khong tim thay nhan vien!\n";
 }
 
 void QuanLyNhanSu::timTheoTen(const std::string& tuKhoa) const {
-    // TODO (TV3): Tim gan dung theo ten
+    bool timThay = false;
+
+    for (const NhanVien* nv : danhSach) {
+        if (nv->getHoTen().find(tuKhoa) != std::string::npos) {
+            nv->hienThi();
+            std::cout << "\n";
+            timThay = true;
+        }
+    }
+
+    if (!timThay) {
+        std::cout << "Khong tim thay nhan vien!\n";
+    }
 }
 
 void QuanLyNhanSu::locTheoLoai(const std::string& loaiNV) const {
-    // TODO (TV3): Loc theo nv->getLoaiNV()
+    bool timThay = false;
+
+    for (const NhanVien* nv : danhSach) {
+        if (nv->getLoaiNV() == loaiNV) {
+            nv->hienThi();
+            std::cout << "\n";
+            timThay = true;
+        }
+    }
+
+    if (!timThay) {
+        std::cout << "Khong tim thay nhan vien!\n";
+    }
 }
 
 // === TV4: Thong ke & Bao cao ===
@@ -149,7 +182,6 @@ void QuanLyNhanSu::hienThiLuongCaoNhatThapNhat() const
     nvMin->hienThi();
     std::cout << "\n";
 }
-
 
 // === TV5: Doc / Ghi file ===
 bool QuanLyNhanSu::luuFileCSV(const std::string& tenFile) const {
