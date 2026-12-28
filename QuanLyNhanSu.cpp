@@ -2,6 +2,9 @@
 #include <iostream>
 #include <iomanip>
 #include <map>
+#include <fstream>
+#include <sstream>
+#include "QuanLy.h"
 
 QuanLyNhanSu::~QuanLyNhanSu() {
     for (NhanVien* nv : danhSach) {
@@ -210,11 +213,87 @@ void QuanLyNhanSu::hienThiLuongCaoNhatThapNhat() const
 
 // === TV5: Doc / Ghi file ===
 bool QuanLyNhanSu::luuFileCSV(const std::string& tenFile) const {
-    // TODO (TV5): Luu danh sach ra file CSV
-    return false;
+    std::ofstream out(tenFile);
+    if (!out.is_open()) {
+        return false;
+    }
+
+    // Ghi dong tieu de CSV
+    out << "LoaiNV,MaNV,HoTen,PhongBan,LuongCoBan,PhuCapChucVu,ThuongKPI,TongLuong\n";
+    out << std::fixed << std::setprecision(0);
+
+    for (const NhanVien* nv : danhSach) {
+        if (nv == nullptr) continue;
+
+        if (const QuanLy* ql = dynamic_cast<const QuanLy*>(nv)) {
+            out << "QuanLy,"
+                << ql->getMaNV() << ","
+                << ql->getHoTen() << ","
+                << ql->getPhongBan() << ","
+                << ql->getLuongCoBan() << ","
+                << ql->getPhuCapChucVu() << ","
+                << ql->getThuongKPI() << ","
+                << ql->tinhLuong() << "\n";
+        } else {
+            // Luu thong tin chung (da hinh) cho cac loai nhan vien khac
+            out << nv->getLoaiNV() << ","
+                << nv->getMaNV() << ","
+                << nv->getHoTen() << ","
+                << nv->getPhongBan() << ",,,,"
+                << nv->tinhLuong() << "\n";
+        }
+    }
+
+    out.close();
+    return true;
 }
 
 bool QuanLyNhanSu::docFileCSV(const std::string& tenFile) {
-    // TODO (TV5): Doc danh sach tu file CSV
-    return false;
+    std::ifstream in(tenFile);
+    if (!in.is_open()) {
+        return false;
+    }
+
+    std::string line;
+    // Bo qua dong tieu de
+    if (!std::getline(in, line)) {
+        return false;
+    }
+
+    int soLuongThem = 0;
+    while (std::getline(in, line)) {
+        if (line.empty()) continue;
+
+        std::stringstream ss(line);
+        std::string loai, ma, ten, phongBan, sLuongCB, sPhuCap, sThuong, sTong;
+
+        std::getline(ss, loai, ',');
+        std::getline(ss, ma, ',');
+        std::getline(ss, ten, ',');
+        std::getline(ss, phongBan, ',');
+        std::getline(ss, sLuongCB, ',');
+        std::getline(ss, sPhuCap, ',');
+        std::getline(ss, sThuong, ',');
+        std::getline(ss, sTong, ',');
+
+        if (loai == "QuanLy" && !ma.empty()) {
+            try {
+                double luongCB = sLuongCB.empty() ? 0.0 : std::stod(sLuongCB);
+                double phuCap  = sPhuCap.empty()  ? 0.0 : std::stod(sPhuCap);
+                double thuong  = sThuong.empty()  ? 0.0 : std::stod(sThuong);
+
+                QuanLy* ql = new QuanLy(ma, ten, phongBan, luongCB, phuCap, thuong);
+                if (themNhanVien(ql)) {
+                    soLuongThem++;
+                }
+            } catch (...) {
+                // Bo qua dong bi sai dinh dang so
+                continue;
+            }
+        }
+    }
+
+    in.close();
+    std::cout << "=> Da doc va nap " << soLuongThem << " nhan vien Quan Ly tu file.\n";
+    return true;
 }
