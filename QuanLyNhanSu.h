@@ -27,11 +27,7 @@ public:
     void timTheoMa(const std::string& maNV) const;
     void timTheoTen(const std::string& tuKhoa) const;
     void locTheoLoai(const std::string& loaiNV) const;
-
-// === TV3: Bo sung loc theo khoang luong ===
-    // TV3 bắt đầu
     void locTheoKhoangLuong(double luongMin, double luongMax) const;
-    // Cấm xóa của bố
 
     // === TV4: Thong ke & Bao cao (Dung da hinh, khong if/switch theo loai) ===
     double tinhTongQuyLuong() const;

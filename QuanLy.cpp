@@ -4,11 +4,11 @@
 #include <stdexcept>
 
 QuanLy::QuanLy(const std::string& maNV,
-    const std::string& hoTen,
-    const std::string& phongBan,
-    double luongCoBan,
-    double phuCapChucVu,
-    double thuongKPI)
+               const std::string& hoTen,
+               const std::string& phongBan,
+               double luongCoBan,
+               double phuCapChucVu,
+               double thuongKPI)
     : NhanVien(maNV, hoTen, phongBan) {
     setLuongCoBan(luongCoBan);
     setPhuCapChucVu(phuCapChucVu);
@@ -28,8 +28,8 @@ double QuanLy::getThuongKPI() const {
 }
 
 void QuanLy::setLuongCoBan(double val) {
-    if (val < 0) {
-        throw std::invalid_argument("Luong co ban khong duoc am!");
+    if (val <= 0) {
+        throw std::invalid_argument("Luong co ban phai lon hon 0!");
     }
     luongCoBan = val;
 }
@@ -42,7 +42,7 @@ void QuanLy::setPhuCapChucVu(double val) {
 }
 
 void QuanLy::setThuongKPI(double val) {
-    if (val <= 0) {
+    if (val < 0) {
         throw std::invalid_argument("Thuong KPI khong duoc am!");
     }
     thuongKPI = val;
@@ -57,14 +57,11 @@ std::string QuanLy::getLoaiNV() const {
 }
 
 void QuanLy::hienThi() const {
+    NhanVien::hienThi();
     std::cout << std::fixed << std::setprecision(0);
-    std::cout << std::left
-        << std::setw(10) << getMaNV()
-        << std::setw(22) << getHoTen()
-        << std::setw(15) << getPhongBan()
-        << std::setw(15) << getLoaiNV()
-        << "LCB: " << luongCoBan
-        << " | PC: " << phuCapChucVu
-        << " | KPI: " << thuongKPI
-        << " | Tong: " << tinhLuong() << " VND";
+    std::cout << " | " << getLoaiNV()
+              << " | LCB: " << luongCoBan
+              << " | PC: " << phuCapChucVu
+              << " | KPI: " << thuongKPI
+              << " | Tong: " << tinhLuong() << " VND";
 }
