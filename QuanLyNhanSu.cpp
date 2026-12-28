@@ -3,9 +3,11 @@
 #include <iomanip>
 #include <map>
 #include <fstream>
-#include <algorithm>
 #include <sstream>
 #include "QuanLy.h"
+#include "NhanVienFullTime.h"
+#include "NhanVienPartTime.h"
+#include "NhanVienKinhDoanh.h"
 
 QuanLyNhanSu::~QuanLyNhanSu() {
     for (NhanVien* nv : danhSach) {
@@ -55,28 +57,15 @@ void QuanLyNhanSu::taoDuLieuMau() {
     // TODO: Include cac file .h cua TV2-TV5 va goi themNhanVien(new ...)
 }
 
-static std::string layTen(const std::string& hoTen) {
-    std::size_t viTri = hoTen.rfind(' ');
-    if (viTri == std::string::npos) return hoTen;
-    return hoTen.substr(viTri + 1);
-}
-
+// === TV2: Sap xep danh sach ===
 void QuanLyNhanSu::sapXepTheoLuongGiamDan() {
-    std::stable_sort(danhSach.begin(), danhSach.end(),
-        [](const NhanVien* a, const NhanVien* b) {
-            return a->tinhLuong() > b->tinhLuong(); // Goi ham ao (da hinh)
-        });
+    // TODO (TV2): Cai dat sap xep giam dan theo nv->tinhLuong()
 }
 
 void QuanLyNhanSu::sapXepTheoTen() {
-    std::stable_sort(danhSach.begin(), danhSach.end(),
-        [](const NhanVien* a, const NhanVien* b) {
-            std::string tenA = layTen(a->getHoTen());
-            std::string tenB = layTen(b->getHoTen());
-            if (tenA != tenB) return tenA < tenB;
-            return a->getHoTen() < b->getHoTen(); // Trung ten thi so ca ho ten
-        });
+    // TODO (TV2): Cai dat sap xep tang dan theo nv->getHoTen()
 }
+
 // === TV3: Tim kiem & Loc ===
 // 1. Tim chinh xac theo ma NV (tim thay la dung ngay vi ma NV khong trung)
 void QuanLyNhanSu::timTheoMa(const std::string& maNV) const {
@@ -232,15 +221,15 @@ bool QuanLyNhanSu::luuFileCSV(const std::string& tenFile) const {
         return false;
     }
 
-    // Ghi dong tieu de CSV
-    out << "LoaiNV,MaNV,HoTen,PhongBan,LuongCoBan,PhuCapChucVu,ThuongKPI,TongLuong\n";
+    // Ghi dong tieu de CSV chung cho ca 4 loai nhan vien
+    out << "LoaiNV,MaNV,HoTen,PhongBan,ThuocTinh1,ThuocTinh2,ThuocTinh3,TongLuong\n";
     out << std::fixed << std::setprecision(0);
 
     for (const NhanVien* nv : danhSach) {
         if (nv == nullptr) continue;
 
         if (const QuanLy* ql = dynamic_cast<const QuanLy*>(nv)) {
-            out << "QuanLy,"
+            out << ql->getLoaiNV() << ","
                 << ql->getMaNV() << ","
                 << ql->getHoTen() << ","
                 << ql->getPhongBan() << ","
@@ -248,8 +237,37 @@ bool QuanLyNhanSu::luuFileCSV(const std::string& tenFile) const {
                 << ql->getPhuCapChucVu() << ","
                 << ql->getThuongKPI() << ","
                 << ql->tinhLuong() << "\n";
-        } else {
-            // Luu thong tin chung (da hinh) cho cac loai nhan vien khac
+        }
+        else if (const NhanVienFullTime* ft = dynamic_cast<const NhanVienFullTime*>(nv)) {
+            out << ft->getLoaiNV() << ","
+                << ft->getMaNV() << ","
+                << ft->getHoTen() << ","
+                << ft->getPhongBan() << ","
+                << ft->getLuongCoBan() << ","
+                << ft->getPhuCap() << ","
+                << ft->getSoNgayNghi() << ","
+                << ft->tinhLuong() << "\n";
+        }
+        else if (const NhanVienPartTime* pt = dynamic_cast<const NhanVienPartTime*>(nv)) {
+            out << pt->getLoaiNV() << ","
+                << pt->getMaNV() << ","
+                << pt->getHoTen() << ","
+                << pt->getPhongBan() << ","
+                << pt->getSoGioLam() << ","
+                << pt->getDonGiaGio() << ",,"
+                << pt->tinhLuong() << "\n";
+        }
+        else if (const NhanVienKinhDoanh* kd = dynamic_cast<const NhanVienKinhDoanh*>(nv)) {
+            out << kd->getLoaiNV() << ","
+                << kd->getMaNV() << ","
+                << kd->getHoTen() << ","
+                << kd->getPhongBan() << ","
+                << kd->getLuongCoBan() << ","
+                << kd->getDoanhSo() << ","
+                << kd->getPhanTramHoaHong() << ","
+                << kd->tinhLuong() << "\n";
+        }
+        else {
             out << nv->getLoaiNV() << ","
                 << nv->getMaNV() << ","
                 << nv->getHoTen() << ","
@@ -279,35 +297,50 @@ bool QuanLyNhanSu::docFileCSV(const std::string& tenFile) {
         if (line.empty()) continue;
 
         std::stringstream ss(line);
-        std::string loai, ma, ten, phongBan, sLuongCB, sPhuCap, sThuong, sTong;
+        std::string loai, ma, ten, phongBan, s1, s2, s3, sTong;
 
         std::getline(ss, loai, ',');
         std::getline(ss, ma, ',');
         std::getline(ss, ten, ',');
         std::getline(ss, phongBan, ',');
-        std::getline(ss, sLuongCB, ',');
-        std::getline(ss, sPhuCap, ',');
-        std::getline(ss, sThuong, ',');
+        std::getline(ss, s1, ',');
+        std::getline(ss, s2, ',');
+        std::getline(ss, s3, ',');
         std::getline(ss, sTong, ',');
 
-        if (loai == "QuanLy" && !ma.empty()) {
-            try {
-                double luongCB = sLuongCB.empty() ? 0.0 : std::stod(sLuongCB);
-                double phuCap  = sPhuCap.empty()  ? 0.0 : std::stod(sPhuCap);
-                double thuong  = sThuong.empty()  ? 0.0 : std::stod(sThuong);
+        if (ma.empty()) continue;
 
-                QuanLy* ql = new QuanLy(ma, ten, phongBan, luongCB, phuCap, thuong);
-                if (themNhanVien(ql)) {
-                    soLuongThem++;
-                }
-            } catch (...) {
-                // Bo qua dong bi sai dinh dang so
-                continue;
+        try {
+            double v1 = s1.empty() ? 0.0 : std::stod(s1);
+            double v2 = s2.empty() ? 0.0 : std::stod(s2);
+            double v3 = s3.empty() ? 0.0 : std::stod(s3);
+
+            NhanVien* nvMoi = nullptr;
+
+            if (loai == "QuanLy" || loai == "Quan Ly") {
+                nvMoi = new QuanLy(ma, ten, phongBan, v1, v2, v3);
             }
+            else if (loai == "Full-Time" || loai == "FullTime") {
+                nvMoi = new NhanVienFullTime(ma, ten, phongBan, v1, v2, static_cast<int>(v3));
+            }
+            else if (loai == "Part-Time" || loai == "PartTime") {
+                nvMoi = new NhanVienPartTime(ma, ten, phongBan, v1, v2);
+            }
+            else if (loai == "KinhDoanh" || loai == "Kinh Doanh") {
+                nvMoi = new NhanVienKinhDoanh(ma, ten, phongBan, v1, v2, v3);
+            }
+
+            if (nvMoi != nullptr && themNhanVien(nvMoi)) {
+                soLuongThem++;
+            }
+        }
+        catch (...) {
+            // Bo qua dong bi sai dinh dang so hoac du lieu khong hop le
+            continue;
         }
     }
 
     in.close();
-    std::cout << "=> Da doc va nap " << soLuongThem << " nhan vien Quan Ly tu file.\n";
+    std::cout << "=> Da doc va nap " << soLuongThem << " nhan vien tu file CSV.\n";
     return true;
 }
