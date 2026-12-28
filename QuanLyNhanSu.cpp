@@ -165,7 +165,6 @@ void QuanLyNhanSu::locTheoKhoangLuong(double luongMin, double luongMax) const {
 // === TV4: Thong ke & Bao cao ===
 double QuanLyNhanSu::tinhTongQuyLuong() const
 {
-    // TODO (TV4): Cong don nv->tinhLuong()
     double tong = 0.0;
     for (const NhanVien *nv : danhSach)
     {
@@ -179,7 +178,6 @@ double QuanLyNhanSu::tinhTongQuyLuong() const
 
 void QuanLyNhanSu::thongKeLuongTheoLoai() const
 {
-    // TODO (TV4): Thong ke tong luong theo tung loai NV (khong dung if/switch phan loai)
     if (danhSach.empty())
     {
         std::cout << "Danh sach nhan vien dang trong, khong co du lieu thong ke!\n";
@@ -208,7 +206,6 @@ void QuanLyNhanSu::thongKeLuongTheoLoai() const
 
 void QuanLyNhanSu::hienThiLuongCaoNhatThapNhat() const
 {
-    // TODO (TV4): Tim NV luong cao nhat va thap nhat
     if (danhSach.empty())
     {
         std::cout << "Danh sach nhan vien dang trong!\n";
@@ -279,8 +276,8 @@ bool QuanLyNhanSu::luuFileCSV(const std::string& tenFile) const {
                 << pt->getMaNV() << ","
                 << pt->getHoTen() << ","
                 << pt->getPhongBan() << ","
-                << pt->getSoGioLam() << ","
-                << pt->getDonGiaGio() << ",,"
+                << std::defaultfloat << std::setprecision(6) << pt->getSoGioLam() << ","
+                << std::fixed << std::setprecision(0) << pt->getDonGiaGio() << ",,"
                 << pt->tinhLuong() << "\n";
         }
         else if (const NhanVienKinhDoanh* kd = dynamic_cast<const NhanVienKinhDoanh*>(nv)) {
@@ -290,8 +287,8 @@ bool QuanLyNhanSu::luuFileCSV(const std::string& tenFile) const {
                 << kd->getPhongBan() << ","
                 << kd->getLuongCoBan() << ","
                 << kd->getDoanhSo() << ","
-                << kd->getPhanTramHoaHong() << ","
-                << kd->tinhLuong() << "\n";
+                << std::defaultfloat << std::setprecision(6) << kd->getPhanTramHoaHong() << ","
+                << std::fixed << std::setprecision(0) << kd->tinhLuong() << "\n";
         }
         else {
             out << nv->getLoaiNV() << ","

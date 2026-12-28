@@ -59,8 +59,7 @@ std::string QuanLy::getLoaiNV() const {
 void QuanLy::hienThi() const {
     NhanVien::hienThi();
     std::cout << std::fixed << std::setprecision(0);
-    std::cout << " | " << getLoaiNV()
-              << " | LCB: " << luongCoBan
+    std::cout << "LCB: " << luongCoBan
               << " | PC: " << phuCapChucVu
               << " | KPI: " << thuongKPI
               << " | Tong: " << tinhLuong() << " VND";

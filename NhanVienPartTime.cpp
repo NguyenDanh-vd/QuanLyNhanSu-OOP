@@ -58,8 +58,8 @@ std::string NhanVienPartTime::getLoaiNV() const {
 void NhanVienPartTime::hienThi() const {
     NhanVien::hienThi();
 
-    std::cout << std::fixed << std::setprecision(0)
-              << std::setw(12) << soGioLam
-              << std::setw(15) << donGiaGio
-              << std::setw(15) << tinhLuong();
+    std::cout << "Gio: " << std::defaultfloat << std::setprecision(6) << soGioLam
+              << std::fixed << std::setprecision(0)
+              << " | DonGia: " << donGiaGio
+              << " | Luong: " << tinhLuong() << " VND";
 }

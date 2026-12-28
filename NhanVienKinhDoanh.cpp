@@ -83,6 +83,7 @@ void NhanVienKinhDoanh::hienThi() const
     std::cout << std::fixed << std::setprecision(0)
               << "LCB: " << luongCoBan
               << " | DS: " << doanhSo
-              << " | HH: " << phanTramHoaHong << "%"
+              << " | HH: " << std::defaultfloat << std::setprecision(6) << phanTramHoaHong << "%"
+              << std::fixed << std::setprecision(0)
               << " | Luong: " << tinhLuong() << " VND";
 }

@@ -114,9 +114,9 @@ int main() {
                         cin >> phuCap;
                     } while (phuCap < 0);
                     do {
-                        cout << "Nhap thuong KPI (> 0): ";
+                        cout << "Nhap thuong KPI (>= 0): ";
                         cin >> thuong;
-                    } while (thuong <= 0);
+                    } while (thuong < 0);
 
                     nv = new QuanLy(ma, ten, phongBan, luongCB, phuCap, thuong);
                 }

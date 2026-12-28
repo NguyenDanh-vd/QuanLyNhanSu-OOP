@@ -23,7 +23,7 @@ public:
     double getPhuCapChucVu() const;
     double getThuongKPI() const;
 
-    // Setter co kiem tra du lieu hop le (>= 0)
+    // Setter co kiem tra du lieu hop le (> 0)
     void setLuongCoBan(double val);
     void setPhuCapChucVu(double val);
     void setThuongKPI(double val);
