@@ -42,7 +42,7 @@ void QuanLy::setPhuCapChucVu(double val) {
 }
 
 void QuanLy::setThuongKPI(double val) {
-    if (val < 0) {
+    if (val <= 0) {
         throw std::invalid_argument("Thuong KPI khong duoc am!");
     }
     thuongKPI = val;
