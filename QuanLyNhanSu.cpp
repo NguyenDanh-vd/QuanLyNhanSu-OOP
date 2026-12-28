@@ -3,6 +3,7 @@
 #include <iomanip>
 #include <map>
 #include <fstream>
+#include <algorithm>
 #include <sstream>
 #include "NhanVienFullTime.h"
 #include "NhanVienPartTime.h"
@@ -68,12 +69,27 @@ void QuanLyNhanSu::taoDuLieuMau() {
 }
 
 // === TV2: Sap xep danh sach ===
+static std::string layTen(const std::string& hoTen) {
+    std::size_t viTri = hoTen.rfind(' ');
+    if (viTri == std::string::npos) return hoTen;
+    return hoTen.substr(viTri + 1);
+}
+
 void QuanLyNhanSu::sapXepTheoLuongGiamDan() {
-    // TODO (TV2): Cai dat sap xep giam dan theo nv->tinhLuong()
+    std::stable_sort(danhSach.begin(), danhSach.end(),
+        [](const NhanVien* a, const NhanVien* b) {
+            return a->tinhLuong() > b->tinhLuong(); // Goi ham ao (da hinh)
+        });
 }
 
 void QuanLyNhanSu::sapXepTheoTen() {
-    // TODO (TV2): Cai dat sap xep tang dan theo nv->getHoTen()
+    std::stable_sort(danhSach.begin(), danhSach.end(),
+        [](const NhanVien* a, const NhanVien* b) {
+            std::string tenA = layTen(a->getHoTen());
+            std::string tenB = layTen(b->getHoTen());
+            if (tenA != tenB) return tenA < tenB;
+            return a->getHoTen() < b->getHoTen(); // Trung ten thi so ca ho ten
+        });
 }
 
 // === TV3: Tim kiem & Loc ===
