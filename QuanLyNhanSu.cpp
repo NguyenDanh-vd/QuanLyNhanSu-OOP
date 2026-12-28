@@ -3,8 +3,10 @@
 #include <iomanip>
 #include <map>
 #include <fstream>
-#include <algorithm>
 #include <sstream>
+#include "NhanVienFullTime.h"
+#include "NhanVienPartTime.h"
+#include "NhanVienKinhDoanh.h"
 #include "QuanLy.h"
 
 QuanLyNhanSu::~QuanLyNhanSu() {
@@ -50,33 +52,30 @@ void QuanLyNhanSu::hienThiTatCa() const {
     }
 }
 
-// === TV1: Bo sung du lieu mau sau khi cac thanh vien xong class con ===
+// === TV1: Du lieu mau (8 nhan vien, moi loai 2 nguoi) ===
 void QuanLyNhanSu::taoDuLieuMau() {
-    // TODO: Include cac file .h cua TV2-TV5 va goi themNhanVien(new ...)
+    themNhanVien(new NhanVienFullTime("FT01", "Nguyen Van An", "Ky Thuat", 15000000, 1500000, 0));
+    themNhanVien(new NhanVienFullTime("FT02", "Tran Thi Binh", "Hanh Chinh", 13000000, 1000000, 2));
+
+    themNhanVien(new NhanVienPartTime("PT01", "Le Hoang Cuong", "Ho Tro", 80, 50000));
+    themNhanVien(new NhanVienPartTime("PT02", "Pham Minh Dung", "Marketing", 60, 65000));
+
+    themNhanVien(new NhanVienKinhDoanh("KD01", "Vo Thanh Em", "Kinh Doanh", 10000000, 120000000, 5));
+    themNhanVien(new NhanVienKinhDoanh("KD02", "Dang Thi Phuong", "Kinh Doanh", 11000000, 80000000, 4.5));
+
+    themNhanVien(new QuanLy("QL01", "Hoang Gia Huy", "Ban Giam Doc", 25000000, 5000000, 4000000));
+    themNhanVien(new QuanLy("QL02", "Bui Ngoc Khanh", "Ky Thuat", 22000000, 4000000, 3000000));
 }
 
-static std::string layTen(const std::string& hoTen) {
-    std::size_t viTri = hoTen.rfind(' ');
-    if (viTri == std::string::npos) return hoTen;
-    return hoTen.substr(viTri + 1);
-}
-
+// === TV2: Sap xep danh sach ===
 void QuanLyNhanSu::sapXepTheoLuongGiamDan() {
-    std::stable_sort(danhSach.begin(), danhSach.end(),
-        [](const NhanVien* a, const NhanVien* b) {
-            return a->tinhLuong() > b->tinhLuong(); // Goi ham ao (da hinh)
-        });
+    // TODO (TV2): Cai dat sap xep giam dan theo nv->tinhLuong()
 }
 
 void QuanLyNhanSu::sapXepTheoTen() {
-    std::stable_sort(danhSach.begin(), danhSach.end(),
-        [](const NhanVien* a, const NhanVien* b) {
-            std::string tenA = layTen(a->getHoTen());
-            std::string tenB = layTen(b->getHoTen());
-            if (tenA != tenB) return tenA < tenB;
-            return a->getHoTen() < b->getHoTen(); // Trung ten thi so ca ho ten
-        });
+    // TODO (TV2): Cai dat sap xep tang dan theo nv->getHoTen()
 }
+
 // === TV3: Tim kiem & Loc ===
 // 1. Tim chinh xac theo ma NV (tim thay la dung ngay vi ma NV khong trung)
 void QuanLyNhanSu::timTheoMa(const std::string& maNV) const {

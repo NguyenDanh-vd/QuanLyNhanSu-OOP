@@ -1,5 +1,4 @@
 #include "NhanVienKinhDoanh.h"
-#include "NhanVienKinhDoanh.h"
 #include <iostream>
 #include <iomanip>
 #include <stdexcept>
@@ -87,5 +86,3 @@ void NhanVienKinhDoanh::hienThi() const
               << " | HH: " << phanTramHoaHong << "%"
               << " | Luong: " << tinhLuong() << " VND";
 }
-
-// TODO (TV4): Cai dat cac phuong thuc cua NhanVienKinhDoanh

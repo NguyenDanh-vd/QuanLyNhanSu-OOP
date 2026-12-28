@@ -1,211 +1,253 @@
 #include <iostream>
-#include <limits>
-#include <stdexcept>
+#include <iomanip>
 #include <string>
-#include "NhanVienFullTime.h"
-#include "NhanVienKinhDoanh.h"
-#include "NhanVienPartTime.h"
-#include "QuanLy.h"
 #include "QuanLyNhanSu.h"
+#include "NhanVienFullTime.h"
+#include "NhanVienPartTime.h"
+#include "NhanVienKinhDoanh.h"
+#include "QuanLy.h"
 
-// main.cpp chi lo menu va nhap lieu.
-// Tinh luong, kiem tra trung ma, sap xep, thong ke deu nam trong cac class.
-
-// ===== Ham ho tro nhap lieu =====
-void clearInput() {
-    std::cin.clear();
-    std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-}
-
-double nhapSoKhongAm(const std::string& thongBao) {
-    double val;
-    while (true) {
-        std::cout << thongBao;
-        if (std::cin >> val && val >= 0) {
-            clearInput();
-            return val;
-        }
-        if (std::cin.eof()) throw std::runtime_error("Het du lieu nhap");
-        std::cout << "  [!] Vui long nhap so >= 0!\n";
-        clearInput();
-    }
-}
-
-int nhapSoNguyen(const std::string& thongBao) {
-    int val;
-    while (true) {
-        std::cout << thongBao;
-        if (std::cin >> val) {
-            clearInput();
-            return val;
-        }
-        if (std::cin.eof()) throw std::runtime_error("Het du lieu nhap");
-        std::cout << "  [!] Vui long nhap so nguyen!\n";
-        clearInput();
-    }
-}
-
-std::string nhapChuoi(const std::string& thongBao) {
-    std::string s;
-    while (true) {
-        std::cout << thongBao;
-        if (!std::getline(std::cin, s)) throw std::runtime_error("Het du lieu nhap");
-        if (s.find_first_not_of(" \t\r") != std::string::npos) return s;
-        std::cout << "  [!] Khong duoc de trong!\n";
-    }
-}
-
-// ===== 2. Them nhan vien =====
-// Tao dung loai nhan vien nguoi dung chon. Du lieu sai thi nem loi.
-NhanVien* taoNhanVien(int loai, const std::string& ma, const std::string& ten, const std::string& phongBan) {
-    if (loai == 1) {
-        double luongCB = nhapSoKhongAm("Nhap luong co ban: ");
-        double phuCap = nhapSoKhongAm("Nhap phu cap: ");
-        int ngayNghi = nhapSoNguyen("Nhap so ngay nghi (0-26): ");
-        return new NhanVienFullTime(ma, ten, phongBan, luongCB, phuCap, ngayNghi);
-    }
-    if (loai == 2) {
-        double gio = nhapSoKhongAm("Nhap so gio lam (0-300): ");
-        double donGia = nhapSoKhongAm("Nhap don gia gio: ");
-        NhanVienPartTime* pt = new NhanVienPartTime(ma, ten, phongBan, gio, donGia);
-        if (!pt->setSoGioLam(gio) || !pt->setDonGiaGio(donGia)) {
-            delete pt;
-            throw std::invalid_argument("So gio phai tu 0 den 300, don gia phai > 0");
-        }
-        return pt;
-    }
-    if (loai == 3) {
-        double luongCB = nhapSoKhongAm("Nhap luong co ban: ");
-        double doanhSo = nhapSoKhongAm("Nhap doanh so: ");
-        double hoaHong = nhapSoKhongAm("Nhap % hoa hong (0-100): ");
-        return new NhanVienKinhDoanh(ma, ten, phongBan, luongCB, doanhSo, hoaHong);
-    }
-    double luongCB = nhapSoKhongAm("Nhap luong co ban: ");
-    double phuCap = nhapSoKhongAm("Nhap phu cap chuc vu: ");
-    double thuong = nhapSoKhongAm("Nhap thuong KPI: ");
-    return new QuanLy(ma, ten, phongBan, luongCB, phuCap, thuong);
-}
-
-void menuThemNhanVien(QuanLyNhanSu& qlns) {
-    std::cout << "\n--- THEM NHAN VIEN ---\n";
-    std::cout << "1. Full-Time\n2. Part-Time\n3. Kinh Doanh\n4. Quan Ly\n0. Quay lai\n";
-    int loai = nhapSoNguyen("Chon loai: ");
-    if (loai == 0) return;
-    if (loai < 0 || loai > 4) {
-        std::cout << "[!] Lua chon khong hop le!\n";
-        return;
-    }
-
-    std::string ma = nhapChuoi("Nhap ma NV: ");
-    std::string ten = nhapChuoi("Nhap ho ten: ");
-    std::string phongBan = nhapChuoi("Nhap phong ban: ");
-
-    try {
-        NhanVien* nv = taoNhanVien(loai, ma, ten, phongBan);
-        // Trung ma thi themNhanVien() da tu delete nv, khong delete lan nua
-        if (qlns.themNhanVien(nv))
-            std::cout << "=> Them nhan vien thanh cong!\n";
-        else
-            std::cout << "=> [!] Ma nhan vien da ton tai, khong the them!\n";
-    } catch (const std::invalid_argument& e) {
-        std::cout << "=> [!] " << e.what() << "\n";
-    }
-}
-
-// ===== 3. Sap xep =====
-void menuSapXep(QuanLyNhanSu& qlns) {
-    std::cout << "\n--- SAP XEP DANH SACH ---\n";
-    std::cout << "1. Theo luong giam dan\n2. Theo ten A-Z\n0. Quay lai\n";
-    switch (nhapSoNguyen("Chon: ")) {
-        case 1: qlns.sapXepTheoLuongGiamDan(); break;
-        case 2: qlns.sapXepTheoTen(); break;
-        case 0: return;
-        default: std::cout << "[!] Lua chon khong hop le!\n"; return;
-    }
-    qlns.hienThiTatCa();
-}
-
-// ===== 4. Tim kiem & Loc =====
-void menuTimKiem(const QuanLyNhanSu& qlns) {
-    std::cout << "\n--- TIM KIEM & LOC ---\n";
-    std::cout << "1. Tim theo ma NV\n2. Tim theo ten\n3. Loc theo loai\n4. Loc theo khoang luong\n0. Quay lai\n";
-    switch (nhapSoNguyen("Chon: ")) {
-        case 1: qlns.timTheoMa(nhapChuoi("Nhap ma NV: ")); break;
-        case 2: qlns.timTheoTen(nhapChuoi("Nhap ten can tim: ")); break;
-        case 3: {
-            const std::string cacLoai[] = {"Full-Time", "Part-Time", "Kinh Doanh", "QuanLy"};
-            int loai = nhapSoNguyen("1. Full-Time  2. Part-Time  3. Kinh Doanh  4. Quan Ly\nChon loai: ");
-            if (loai >= 1 && loai <= 4) qlns.locTheoLoai(cacLoai[loai - 1]);
-            else std::cout << "[!] Lua chon khong hop le!\n";
-            break;
-        }
-        case 4: {
-            double min = nhapSoKhongAm("Luong tu: ");
-            double max = nhapSoKhongAm("Den: ");
-            qlns.locTheoKhoangLuong(min, max);
-            break;
-        }
-        case 0: break;
-        default: std::cout << "[!] Lua chon khong hop le!\n"; break;
-    }
-}
-
-// ===== 5. Thong ke =====
-void menuThongKe(const QuanLyNhanSu& qlns) {
-    std::cout << "\n";
-    qlns.thongKeLuongTheoLoai();
-    std::cout << "\n";
-    qlns.hienThiLuongCaoNhatThapNhat();
-}
-
-// ===== 6. Luu / Doc file CSV =====
-void menuFileCSV(QuanLyNhanSu& qlns) {
-    std::cout << "\n--- LUU / DOC FILE CSV ---\n";
-    std::cout << "1. Luu danh sach ra file CSV\n2. Doc danh sach tu file CSV\n0. Quay lai\n";
-    int chon = nhapSoNguyen("Chon: ");
-    if (chon == 0) return;
-    if (chon != 1 && chon != 2) {
-        std::cout << "[!] Lua chon khong hop le!\n";
-        return;
-    }
-
-    std::string tenFile = nhapChuoi("Nhap ten file (vd: nhansu.csv): ");
-    if (chon == 1)
-        std::cout << (qlns.luuFileCSV(tenFile) ? "=> Luu file thanh cong!\n" : "=> [!] Khong the luu file!\n");
-    else
-        std::cout << (qlns.docFileCSV(tenFile) ? "=> Doc file thanh cong!\n" : "=> [!] Khong the doc file!\n");
-}
+using namespace std;
 
 int main() {
     QuanLyNhanSu qlns;
     qlns.taoDuLieuMau();
 
-    try {
-        int choice;
-        do {
-            std::cout << "\n=== QUAN LY NHAN SU & TINH LUONG ===\n";
-            std::cout << "1. Hien thi tat ca nhan vien\n";
-            std::cout << "2. Them nhan vien moi\n";
-            std::cout << "3. Sap xep danh sach\n";
-            std::cout << "4. Tim kiem & Loc\n";
-            std::cout << "5. Thong ke & Bao cao luong\n";
-            std::cout << "6. Luu / Doc file CSV\n";
-            std::cout << "0. Thoat\n";
-            choice = nhapSoNguyen("Chon chuc nang: ");
+    int choice;
+    do {
+        cout << "\n=== QUAN LY NHAN SU & TINH LUONG ===\n";
+        cout << "1. Hien thi tat ca nhan vien\n";
+        cout << "2. Them nhan vien moi\n";
+        cout << "3. Sap xep danh sach\n";
+        cout << "4. Tim kiem & Loc\n";
+        cout << "5. Thong ke & Bao cao luong\n";
+        cout << "6. Luu / Doc file CSV\n";
+        cout << "0. Thoat\n";
+        cout << "Chon chuc nang: ";
+        cin >> choice;
+        cin.ignore();
 
-            switch (choice) {
-                case 1: qlns.hienThiTatCa(); break;
-                case 2: menuThemNhanVien(qlns); break;
-                case 3: menuSapXep(qlns); break;
-                case 4: menuTimKiem(qlns); break;
-                case 5: menuThongKe(qlns); break;
-                case 6: menuFileCSV(qlns); break;
-                case 0: std::cout << "Tam biet!\n"; break;
-                default: std::cout << "[!] Khong co chuc nang nay!\n"; break;
+        switch (choice) {
+            case 1:
+                qlns.hienThiTatCa();
+                break;
+
+            case 2: {
+                int loai;
+                cout << "\n--- THEM NHAN VIEN MOI ---\n";
+                cout << "1. Full-Time\n";
+                cout << "2. Part-Time\n";
+                cout << "3. Kinh Doanh\n";
+                cout << "4. Quan Ly\n";
+                cout << "Chon loai nhan vien: ";
+                cin >> loai;
+                cin.ignore();
+
+                if (loai < 1 || loai > 4) {
+                    cout << "Lua chon khong hop le!\n";
+                    break;
+                }
+
+                string ma, ten, phongBan;
+                cout << "Nhap ma NV: ";
+                getline(cin, ma);
+                cout << "Nhap ho ten: ";
+                getline(cin, ten);
+                cout << "Nhap phong ban: ";
+                getline(cin, phongBan);
+
+                NhanVien* nv = nullptr;
+
+                if (loai == 1) {
+                    double luongCB, phuCap;
+                    int soNgayNghi;
+                    do {
+                        cout << "Nhap luong co ban (> 0): ";
+                        cin >> luongCB;
+                    } while (luongCB <= 0);
+                    do {
+                        cout << "Nhap phu cap (>= 0): ";
+                        cin >> phuCap;
+                    } while (phuCap < 0);
+                    do {
+                        cout << "Nhap so ngay nghi (0-26): ";
+                        cin >> soNgayNghi;
+                    } while (soNgayNghi < 0 || soNgayNghi > 26);
+
+                    nv = new NhanVienFullTime(ma, ten, phongBan, luongCB, phuCap, soNgayNghi);
+                } else if (loai == 2) {
+                    double soGioLam, donGiaGio;
+                    do {
+                        cout << "Nhap so gio lam (>= 0): ";
+                        cin >> soGioLam;
+                    } while (soGioLam < 0);
+                    do {
+                        cout << "Nhap don gia gio (> 0): ";
+                        cin >> donGiaGio;
+                    } while (donGiaGio <= 0);
+
+                    nv = new NhanVienPartTime(ma, ten, phongBan, soGioLam, donGiaGio);
+                } else if (loai == 3) {
+                    double luongCB, doanhSo, hoaHong;
+                    do {
+                        cout << "Nhap luong co ban (> 0): ";
+                        cin >> luongCB;
+                    } while (luongCB <= 0);
+                    do {
+                        cout << "Nhap doanh so (>= 0): ";
+                        cin >> doanhSo;
+                    } while (doanhSo < 0);
+                    do {
+                        cout << "Nhap phan tram hoa hong (0-100): ";
+                        cin >> hoaHong;
+                    } while (hoaHong < 0 || hoaHong > 100);
+
+                    nv = new NhanVienKinhDoanh(ma, ten, phongBan, luongCB, doanhSo, hoaHong);
+                } else if (loai == 4) {
+                    double luongCB, phuCap, thuong;
+                    do {
+                        cout << "Nhap luong co ban (> 0): ";
+                        cin >> luongCB;
+                    } while (luongCB <= 0);
+                    do {
+                        cout << "Nhap phu cap chuc vu (>= 0): ";
+                        cin >> phuCap;
+                    } while (phuCap < 0);
+                    do {
+                        cout << "Nhap thuong KPI (> 0): ";
+                        cin >> thuong;
+                    } while (thuong <= 0);
+
+                    nv = new QuanLy(ma, ten, phongBan, luongCB, phuCap, thuong);
+                }
+
+                if (qlns.themNhanVien(nv)) {
+                    cout << "=> Them nhan vien thanh cong!\n";
+                } else {
+                    cout << "=> Ma nhan vien da ton tai, khong the them!\n";
+                }
+                break;
             }
-        } while (choice != 0);
-    } catch (const std::runtime_error& e) {
-        std::cout << "\n" << e.what() << "\n";
-    }
+
+            case 3: {
+                int chon;
+                cout << "\n--- SAP XEP DANH SACH ---\n";
+                cout << "1. Sap xep theo luong giam dan\n";
+                cout << "2. Sap xep theo ten\n";
+                cout << "Chon: ";
+                cin >> chon;
+
+                if (chon == 1) {
+                    qlns.sapXepTheoLuongGiamDan();
+                    qlns.hienThiTatCa();
+                } else if (chon == 2) {
+                    qlns.sapXepTheoTen();
+                    qlns.hienThiTatCa();
+                } else {
+                    cout << "Lua chon khong hop le!\n";
+                }
+                break;
+            }
+
+            case 4: {
+                int chon;
+                cout << "\n--- TIM KIEM & LOC ---\n";
+                cout << "1. Tim theo ma NV\n";
+                cout << "2. Tim theo ten\n";
+                cout << "3. Loc theo loai NV\n";
+                cout << "4. Loc theo khoang luong\n";
+                cout << "Chon: ";
+                cin >> chon;
+                cin.ignore();
+
+                if (chon == 1) {
+                    string ma;
+                    cout << "Nhap ma NV: ";
+                    getline(cin, ma);
+                    qlns.timTheoMa(ma);
+                } else if (chon == 2) {
+                    string tuKhoa;
+                    cout << "Nhap ten can tim: ";
+                    getline(cin, tuKhoa);
+                    qlns.timTheoTen(tuKhoa);
+                } else if (chon == 3) {
+                    string loai;
+                    cout << "Nhap loai NV (Full-Time / Part-Time / Kinh Doanh / QuanLy): ";
+                    getline(cin, loai);
+                    qlns.locTheoLoai(loai);
+                } else if (chon == 4) {
+                    double luongMin, luongMax;
+                    cout << "Nhap luong toi thieu: ";
+                    cin >> luongMin;
+                    cout << "Nhap luong toi da: ";
+                    cin >> luongMax;
+                    qlns.locTheoKhoangLuong(luongMin, luongMax);
+                } else {
+                    cout << "Lua chon khong hop le!\n";
+                }
+                break;
+            }
+
+            case 5: {
+                int chon;
+                cout << "\n--- THONG KE & BAO CAO LUONG ---\n";
+                cout << "1. Tinh tong quy luong\n";
+                cout << "2. Thong ke luong theo loai\n";
+                cout << "3. Hien thi luong cao nhat & thap nhat\n";
+                cout << "Chon: ";
+                cin >> chon;
+
+                if (chon == 1) {
+                    cout << fixed << setprecision(0)
+                         << "=> Tong quy luong: " << qlns.tinhTongQuyLuong() << " VND\n";
+                } else if (chon == 2) {
+                    qlns.thongKeLuongTheoLoai();
+                } else if (chon == 3) {
+                    qlns.hienThiLuongCaoNhatThapNhat();
+                } else {
+                    cout << "Lua chon khong hop le!\n";
+                }
+                break;
+            }
+
+            case 6: {
+                int chon;
+                string tenFile;
+                cout << "\n--- LUU / DOC FILE CSV ---\n";
+                cout << "1. Luu danh sach ra file CSV\n";
+                cout << "2. Doc danh sach tu file CSV\n";
+                cout << "Chon: ";
+                cin >> chon;
+                cin.ignore();
+
+                cout << "Nhap ten file (vd: nhansu.csv): ";
+                getline(cin, tenFile);
+
+                if (chon == 1) {
+                    if (qlns.luuFileCSV(tenFile))
+                        cout << "=> Luu file thanh cong!\n";
+                    else
+                        cout << "=> Khong the luu file!\n";
+                } else if (chon == 2) {
+                    if (qlns.docFileCSV(tenFile))
+                        cout << "=> Doc file thanh cong!\n";
+                    else
+                        cout << "=> Khong the doc file!\n";
+                } else {
+                    cout << "Lua chon khong hop le!\n";
+                }
+                break;
+            }
+
+            case 0:
+                cout << "Tam biet!\n";
+                break;
+
+            default:
+                cout << "Lua chon khong hop le!\n";
+                break;
+        }
+    } while (choice != 0);
+
     return 0;
 }
