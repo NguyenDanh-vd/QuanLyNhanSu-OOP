@@ -9,9 +9,6 @@
 #include "NhanVienPartTime.h"
 #include "NhanVienKinhDoanh.h"
 #include "QuanLy.h"
-#include "NhanVienFullTime.h"
-#include "NhanVienPartTime.h"
-#include "NhanVienKinhDoanh.h"
 
 QuanLyNhanSu::~QuanLyNhanSu() {
     for (NhanVien* nv : danhSach) {
@@ -71,7 +68,6 @@ void QuanLyNhanSu::taoDuLieuMau() {
     themNhanVien(new QuanLy("QL02", "Bui Ngoc Khanh", "Ky Thuat", 22000000, 4000000, 3000000));
 }
 
- main
 // === TV2: Sap xep danh sach ===
 static std::string layTen(const std::string& hoTen) {
     std::size_t viTri = hoTen.rfind(' ');
