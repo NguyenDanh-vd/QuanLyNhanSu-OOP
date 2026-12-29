@@ -1,6 +1,8 @@
+// === TV4: Lop NhanVienKinhDoanh ===
 #include "NhanVienKinhDoanh.h"
 #include <iostream>
 #include <iomanip>
+#include <sstream>
 #include <stdexcept>
 
 NhanVienKinhDoanh::NhanVienKinhDoanh(const std::string &maNV,
@@ -86,4 +88,19 @@ void NhanVienKinhDoanh::hienThi() const
               << " | HH: " << std::defaultfloat << std::setprecision(6) << phanTramHoaHong << "%"
               << std::fixed << std::setprecision(0)
               << " | Luong: " << tinhLuong() << " VND";
+}
+
+std::string NhanVienKinhDoanh::toCSV() const
+{
+    std::ostringstream oss;
+    oss << std::fixed << std::setprecision(0)
+        << getLoaiNV() << ","
+        << maNV << ","
+        << hoTen << ","
+        << phongBan << ","
+        << luongCoBan << ","
+        << doanhSo << ","
+        << std::defaultfloat << std::setprecision(6) << phanTramHoaHong << ","
+        << std::fixed << std::setprecision(0) << tinhLuong();
+    return oss.str();
 }

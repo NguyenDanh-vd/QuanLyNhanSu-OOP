@@ -1,7 +1,11 @@
+// === TV2: Lop NhanVienFullTime ===
 #include "NhanVienFullTime.h"
 #include <iostream>
 #include <iomanip>
 #include <stdexcept> // De dung std::invalid_argument
+#include <sstream>
+#include <stdexcept>
+
 
 // Constructor:
 // Kiem tra du lieu ngay khi tao doi tuong; neu sai thi nem ngoai le bao loi ngay
@@ -80,4 +84,18 @@ void NhanVienFullTime::hienThi() const {
               << " | PC: " << phuCap
               << " | Nghi: " << soNgayNghi << " ngay"
               << " | Luong: " << tinhLuong() << " VND";
+}
+
+std::string NhanVienFullTime::toCSV() const {
+    std::ostringstream oss;
+    oss << std::fixed << std::setprecision(0)
+        << getLoaiNV() << ","
+        << maNV << ","
+        << hoTen << ","
+        << phongBan << ","
+        << luongCoBan << ","
+        << phuCap << ","
+        << soNgayNghi << ","
+        << tinhLuong();
+    return oss.str();
 }

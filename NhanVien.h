@@ -1,3 +1,4 @@
+// === TV1: Lop cha truu tuong NhanVien ===
 #ifndef NHANVIEN_H
 #define NHANVIEN_H
 #include <string>
@@ -27,6 +28,7 @@ public:
     virtual double tinhLuong() const = 0;          // Lop con BAT BUOC override
     virtual std::string getLoaiNV() const = 0;     // Tra ve: "Full-Time", "Part-Time", ...
     virtual void hienThi() const;                  // Lop con co the override bo sung
+    virtual std::string toCSV() const = 0;         // Xuat 1 dong CSV theo da hinh
 };
 
 #endif // NHANVIEN_H

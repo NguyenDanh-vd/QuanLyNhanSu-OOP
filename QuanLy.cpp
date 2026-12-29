@@ -1,6 +1,8 @@
+// === TV5: Lop QuanLy ===
 #include "QuanLy.h"
 #include <iostream>
 #include <iomanip>
+#include <sstream>
 #include <stdexcept>
 
 QuanLy::QuanLy(const std::string& maNV,
@@ -63,4 +65,18 @@ void QuanLy::hienThi() const {
               << " | PC: " << phuCapChucVu
               << " | KPI: " << thuongKPI
               << " | Tong: " << tinhLuong() << " VND";
+}
+
+std::string QuanLy::toCSV() const {
+    std::ostringstream oss;
+    oss << std::fixed << std::setprecision(0)
+        << getLoaiNV() << ","
+        << maNV << ","
+        << hoTen << ","
+        << phongBan << ","
+        << luongCoBan << ","
+        << phuCapChucVu << ","
+        << thuongKPI << ","
+        << tinhLuong();
+    return oss.str();
 }

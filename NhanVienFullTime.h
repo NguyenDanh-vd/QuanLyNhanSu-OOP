@@ -1,3 +1,4 @@
+// === TV2: Lop NhanVienFullTime ===
 #ifndef NVFT_H
 #define NVFT_H
 
@@ -36,6 +37,7 @@ public:
     double tinhLuong() const override;
     std::string getLoaiNV() const override;
     void hienThi() const override;
+    std::string toCSV() const override;
 };
 
 #endif

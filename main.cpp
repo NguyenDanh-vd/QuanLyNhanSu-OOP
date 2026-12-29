@@ -1,5 +1,9 @@
+// === TV1: Giao dien Menu Console (Tich hop chuc nang TV1-TV5) ===
+#include <cctype>
 #include <iostream>
 #include <iomanip>
+#include <limits>
+#include <stdexcept>
 #include <string>
 #include "QuanLyNhanSu.h"
 #include "NhanVienFullTime.h"
@@ -8,6 +12,53 @@
 #include "QuanLy.h"
 
 using namespace std;
+
+static bool laChuoiRong(const string& s) {
+    for (unsigned char c : s) {
+        if (!isspace(c)) return false;
+    }
+    return true;
+}
+
+static string nhapChuoiKhongRong(const string& thongBao) {
+    string s;
+    while (true) {
+        cout << thongBao;
+        if (!getline(cin, s)) return "";
+        if (!laChuoiRong(s)) return s;
+        cout << "Khong duoc de trong! Vui long nhap lai.\n";
+    }
+}
+
+static int nhapSoNguyen(const string& thongBao) {
+    int val;
+    while (true) {
+        cout << thongBao;
+        if (cin >> val) {
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            return val;
+        }
+        if (cin.eof()) return 0;
+        cout << "Gia tri khong hop le! Vui long nhap so nguyen.\n";
+        cin.clear();
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+    }
+}
+
+static double nhapSoThuc(const string& thongBao) {
+    double val;
+    while (true) {
+        cout << thongBao;
+        if (cin >> val) {
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            return val;
+        }
+        if (cin.eof()) return 0.0;
+        cout << "Gia tri khong hop le! Vui long nhap so.\n";
+        cin.clear();
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+    }
+}
 
 int main() {
     QuanLyNhanSu qlns;
@@ -23,119 +74,102 @@ int main() {
         cout << "5. Thong ke & Bao cao luong\n";
         cout << "6. Luu / Doc file CSV\n";
         cout << "0. Thoat\n";
-        cout << "Chon chuc nang: ";
-        cin >> choice;
-        cin.ignore();
+        choice = nhapSoNguyen("Chon chuc nang: ");
 
         switch (choice) {
-            case 1:
+            case 1: // TV1: Hien thi tat ca nhan vien
                 qlns.hienThiTatCa();
                 break;
 
-            case 2: {
-                int loai;
+            case 2: { // TV1: Them nhan vien moi (du 4 loai)
                 cout << "\n--- THEM NHAN VIEN MOI ---\n";
                 cout << "1. Full-Time\n";
                 cout << "2. Part-Time\n";
                 cout << "3. Kinh Doanh\n";
                 cout << "4. Quan Ly\n";
-                cout << "Chon loai nhan vien: ";
-                cin >> loai;
-                cin.ignore();
+                int loai = nhapSoNguyen("Chon loai nhan vien: ");
 
                 if (loai < 1 || loai > 4) {
                     cout << "Lua chon khong hop le!\n";
                     break;
                 }
 
-                string ma, ten, phongBan;
-                cout << "Nhap ma NV: ";
-                getline(cin, ma);
-                cout << "Nhap ho ten: ";
-                getline(cin, ten);
-                cout << "Nhap phong ban: ";
-                getline(cin, phongBan);
+                string ma = nhapChuoiKhongRong("Nhap ma NV: ");
+                string ten = nhapChuoiKhongRong("Nhap ho ten: ");
+                string phongBan = nhapChuoiKhongRong("Nhap phong ban: ");
 
                 NhanVien* nv = nullptr;
 
-                if (loai == 1) {
-                    double luongCB, phuCap;
-                    int soNgayNghi;
-                    do {
-                        cout << "Nhap luong co ban (> 0): ";
-                        cin >> luongCB;
-                    } while (luongCB <= 0);
-                    do {
-                        cout << "Nhap phu cap (>= 0): ";
-                        cin >> phuCap;
-                    } while (phuCap < 0);
-                    do {
-                        cout << "Nhap so ngay nghi (0-26): ";
-                        cin >> soNgayNghi;
-                    } while (soNgayNghi < 0 || soNgayNghi > 26);
+                try {
+                    if (loai == 1) {
+                        double luongCB, phuCap;
+                        int soNgayNghi;
+                        do {
+                            luongCB = nhapSoThuc("Nhap luong co ban (> 0): ");
+                        } while (luongCB <= 0);
+                        do {
+                            phuCap = nhapSoThuc("Nhap phu cap (>= 0): ");
+                        } while (phuCap < 0);
+                        do {
+                            soNgayNghi = nhapSoNguyen("Nhap so ngay nghi (0-26): ");
+                        } while (soNgayNghi < 0 || soNgayNghi > 26);
 
-                    nv = new NhanVienFullTime(ma, ten, phongBan, luongCB, phuCap, soNgayNghi);
-                } else if (loai == 2) {
-                    double soGioLam, donGiaGio;
-                    do {
-                        cout << "Nhap so gio lam (>= 0): ";
-                        cin >> soGioLam;
-                    } while (soGioLam < 0);
-                    do {
-                        cout << "Nhap don gia gio (> 0): ";
-                        cin >> donGiaGio;
-                    } while (donGiaGio <= 0);
+                        nv = new NhanVienFullTime(ma, ten, phongBan, luongCB, phuCap, soNgayNghi);
+                    } else if (loai == 2) {
+                        double soGioLam, donGiaGio;
+                        do {
+                            soGioLam = nhapSoThuc("Nhap so gio lam (>= 0): ");
+                        } while (soGioLam < 0);
+                        do {
+                            donGiaGio = nhapSoThuc("Nhap don gia gio (> 0): ");
+                        } while (donGiaGio <= 0);
 
-                    nv = new NhanVienPartTime(ma, ten, phongBan, soGioLam, donGiaGio);
-                } else if (loai == 3) {
-                    double luongCB, doanhSo, hoaHong;
-                    do {
-                        cout << "Nhap luong co ban (> 0): ";
-                        cin >> luongCB;
-                    } while (luongCB <= 0);
-                    do {
-                        cout << "Nhap doanh so (>= 0): ";
-                        cin >> doanhSo;
-                    } while (doanhSo < 0);
-                    do {
-                        cout << "Nhap phan tram hoa hong (0-100): ";
-                        cin >> hoaHong;
-                    } while (hoaHong < 0 || hoaHong > 100);
+                        nv = new NhanVienPartTime(ma, ten, phongBan, soGioLam, donGiaGio);
+                    } else if (loai == 3) {
+                        double luongCB, doanhSo, hoaHong;
+                        do {
+                            luongCB = nhapSoThuc("Nhap luong co ban (> 0): ");
+                        } while (luongCB <= 0);
+                        do {
+                            doanhSo = nhapSoThuc("Nhap doanh so (>= 0): ");
+                        } while (doanhSo < 0);
+                        do {
+                            hoaHong = nhapSoThuc("Nhap phan tram hoa hong (0-100): ");
+                        } while (hoaHong < 0 || hoaHong > 100);
 
-                    nv = new NhanVienKinhDoanh(ma, ten, phongBan, luongCB, doanhSo, hoaHong);
-                } else if (loai == 4) {
-                    double luongCB, phuCap, thuong;
-                    do {
-                        cout << "Nhap luong co ban (> 0): ";
-                        cin >> luongCB;
-                    } while (luongCB <= 0);
-                    do {
-                        cout << "Nhap phu cap chuc vu (>= 0): ";
-                        cin >> phuCap;
-                    } while (phuCap < 0);
-                    do {
-                        cout << "Nhap thuong KPI (>= 0): ";
-                        cin >> thuong;
-                    } while (thuong < 0);
+                        nv = new NhanVienKinhDoanh(ma, ten, phongBan, luongCB, doanhSo, hoaHong);
+                    } else if (loai == 4) {
+                        double luongCB, phuCap, thuong;
+                        do {
+                            luongCB = nhapSoThuc("Nhap luong co ban (> 0): ");
+                        } while (luongCB <= 0);
+                        do {
+                            phuCap = nhapSoThuc("Nhap phu cap chuc vu (>= 0): ");
+                        } while (phuCap < 0);
+                        do {
+                            thuong = nhapSoThuc("Nhap thuong KPI (>= 0): ");
+                        } while (thuong < 0);
 
-                    nv = new QuanLy(ma, ten, phongBan, luongCB, phuCap, thuong);
+                        nv = new QuanLy(ma, ten, phongBan, luongCB, phuCap, thuong);
+                    }
+                } catch (const invalid_argument& e) {
+                    cout << "=> Du lieu khong hop le: " << e.what() << "\n";
+                    break;
                 }
 
                 if (qlns.themNhanVien(nv)) {
                     cout << "=> Them nhan vien thanh cong!\n";
                 } else {
-                    cout << "=> Ma nhan vien da ton tai, khong the them!\n";
+                    cout << "=> Ma nhan vien da ton tai hoac khong hop le, khong the them!\n";
                 }
                 break;
             }
 
-            case 3: {
-                int chon;
+            case 3: { // TV2: Sap xep danh sach
                 cout << "\n--- SAP XEP DANH SACH ---\n";
                 cout << "1. Sap xep theo luong giam dan\n";
                 cout << "2. Sap xep theo ten\n";
-                cout << "Chon: ";
-                cin >> chon;
+                int chon = nhapSoNguyen("Chon: ");
 
                 if (chon == 1) {
                     qlns.sapXepTheoLuongGiamDan();
@@ -149,16 +183,13 @@ int main() {
                 break;
             }
 
-            case 4: {
-                int chon;
+            case 4: { // TV3: Tim kiem & Loc
                 cout << "\n--- TIM KIEM & LOC ---\n";
                 cout << "1. Tim theo ma NV\n";
                 cout << "2. Tim theo ten\n";
                 cout << "3. Loc theo loai NV\n";
                 cout << "4. Loc theo khoang luong\n";
-                cout << "Chon: ";
-                cin >> chon;
-                cin.ignore();
+                int chon = nhapSoNguyen("Chon: ");
 
                 if (chon == 1) {
                     string ma;
@@ -176,11 +207,8 @@ int main() {
                     getline(cin, loai);
                     qlns.locTheoLoai(loai);
                 } else if (chon == 4) {
-                    double luongMin, luongMax;
-                    cout << "Nhap luong toi thieu: ";
-                    cin >> luongMin;
-                    cout << "Nhap luong toi da: ";
-                    cin >> luongMax;
+                    double luongMin = nhapSoThuc("Nhap luong toi thieu: ");
+                    double luongMax = nhapSoThuc("Nhap luong toi da: ");
                     qlns.locTheoKhoangLuong(luongMin, luongMax);
                 } else {
                     cout << "Lua chon khong hop le!\n";
@@ -188,14 +216,12 @@ int main() {
                 break;
             }
 
-            case 5: {
-                int chon;
+            case 5: { // TV4: Thong ke & Bao cao luong
                 cout << "\n--- THONG KE & BAO CAO LUONG ---\n";
                 cout << "1. Tinh tong quy luong\n";
                 cout << "2. Thong ke luong theo loai\n";
                 cout << "3. Hien thi luong cao nhat & thap nhat\n";
-                cout << "Chon: ";
-                cin >> chon;
+                int chon = nhapSoNguyen("Chon: ");
 
                 if (chon == 1) {
                     cout << fixed << setprecision(0)
@@ -210,15 +236,12 @@ int main() {
                 break;
             }
 
-            case 6: {
-                int chon;
+            case 6: { // TV5: Luu / Doc file CSV
                 string tenFile;
                 cout << "\n--- LUU / DOC FILE CSV ---\n";
                 cout << "1. Luu danh sach ra file CSV\n";
                 cout << "2. Doc danh sach tu file CSV\n";
-                cout << "Chon: ";
-                cin >> chon;
-                cin.ignore();
+                int chon = nhapSoNguyen("Chon: ");
 
                 cout << "Nhap ten file (vd: nhansu.csv): ";
                 getline(cin, tenFile);

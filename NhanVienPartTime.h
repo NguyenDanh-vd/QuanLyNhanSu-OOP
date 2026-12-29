@@ -1,3 +1,4 @@
+// === TV3: Lop NhanVienPartTime ===
 #ifndef NHANVIENPARTTIME_H
 #define NHANVIENPARTTIME_H
 
@@ -31,6 +32,7 @@ public:
     double tinhLuong() const override;       // Tinh luong = soGioLam * donGiaGio
     std::string getLoaiNV() const override;  // Tra ve ten loai nhan vien: "Part-Time"
     void hienThi() const override;           // In thong tin nhan vien ra man hinh
+    std::string toCSV() const override;      // Xuat dong CSV theo da hinh
 };
 
 #endif

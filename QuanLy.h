@@ -1,3 +1,4 @@
+// === TV5: Lop QuanLy ===
 #ifndef QUANLY_H
 #define QUANLY_H
 
@@ -32,6 +33,7 @@ public:
     double tinhLuong() const override;
     std::string getLoaiNV() const override;
     void hienThi() const override;
+    std::string toCSV() const override;
 };
 
 #endif // QUANLY_H

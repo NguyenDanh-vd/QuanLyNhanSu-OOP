@@ -1,6 +1,8 @@
+// === TV3: Lop NhanVienPartTime ===
 #include "NhanVienPartTime.h"
 #include <iostream>
 #include <iomanip>
+#include <sstream>
 #include <stdexcept> // Them thu vien nay de dung std::invalid_argument
 
 // Constructor:
@@ -62,4 +64,16 @@ void NhanVienPartTime::hienThi() const {
               << std::fixed << std::setprecision(0)
               << " | DonGia: " << donGiaGio
               << " | Luong: " << tinhLuong() << " VND";
+}
+
+std::string NhanVienPartTime::toCSV() const {
+    std::ostringstream oss;
+    oss << getLoaiNV() << ","
+        << maNV << ","
+        << hoTen << ","
+        << phongBan << ","
+        << std::defaultfloat << std::setprecision(6) << soGioLam << ","
+        << std::fixed << std::setprecision(0) << donGiaGio << ",,"
+        << tinhLuong();
+    return oss.str();
 }

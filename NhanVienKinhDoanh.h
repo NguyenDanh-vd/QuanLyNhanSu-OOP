@@ -1,3 +1,4 @@
+// === TV4: Lop NhanVienKinhDoanh ===
 #ifndef NVKD_H
 #define NVKD_H
 #include "NhanVien.h"
@@ -32,6 +33,7 @@ public:
     double tinhLuong() const override;
     std::string getLoaiNV() const override;
     void hienThi() const override;
+    std::string toCSV() const override;
 };
 
 #endif // NVKD_H

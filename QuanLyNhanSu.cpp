@@ -1,4 +1,5 @@
 #include "QuanLyNhanSu.h"
+#include <cctype>
 #include <iostream>
 #include <iomanip>
 #include <map>
@@ -10,6 +11,7 @@
 #include "NhanVienKinhDoanh.h"
 #include "QuanLy.h"
 
+// === TV1: Core (Destructor, Kiem tra trung ma, Them & Hien thi) ===
 QuanLyNhanSu::~QuanLyNhanSu() {
     for (NhanVien* nv : danhSach) {
         delete nv;
@@ -26,8 +28,16 @@ bool QuanLyNhanSu::tonTaiMaNV(const std::string& maNV) const {
 
 bool QuanLyNhanSu::themNhanVien(NhanVien* nv) {
     if (nv == nullptr) return false;
-    if (tonTaiMaNV(nv->getMaNV())) {
-        delete nv; // Tranh ro ri bo nho neu them trung ma
+    const std::string ma = nv->getMaNV();
+    bool maRong = true;
+    for (unsigned char c : ma) {
+        if (!std::isspace(c)) {
+            maRong = false;
+            break;
+        }
+    }
+    if (maRong || tonTaiMaNV(ma)) {
+        delete nv; // Tranh ro ri bo nho neu ma rong hoac them trung ma
         return false;
     }
     danhSach.push_back(nv);
@@ -165,6 +175,7 @@ void QuanLyNhanSu::locTheoKhoangLuong(double luongMin, double luongMax) const {
 // === TV4: Thong ke & Bao cao ===
 double QuanLyNhanSu::tinhTongQuyLuong() const
 {
+    // (TV4): Cong don nv->tinhLuong()
     double tong = 0.0;
     for (const NhanVien *nv : danhSach)
     {
@@ -178,6 +189,7 @@ double QuanLyNhanSu::tinhTongQuyLuong() const
 
 void QuanLyNhanSu::thongKeLuongTheoLoai() const
 {
+    // (TV4): Thong ke tong luong theo tung loai NV (khong dung if/switch phan loai)
     if (danhSach.empty())
     {
         std::cout << "Danh sach nhan vien dang trong, khong co du lieu thong ke!\n";
@@ -206,6 +218,7 @@ void QuanLyNhanSu::thongKeLuongTheoLoai() const
 
 void QuanLyNhanSu::hienThiLuongCaoNhatThapNhat() const
 {
+    // (TV4): Tim NV luong cao nhat va thap nhat
     if (danhSach.empty())
     {
         std::cout << "Danh sach nhan vien dang trong!\n";
@@ -246,57 +259,10 @@ bool QuanLyNhanSu::luuFileCSV(const std::string& tenFile) const {
 
     // Ghi dong tieu de CSV chung cho ca 4 loai nhan vien
     out << "LoaiNV,MaNV,HoTen,PhongBan,ThuocTinh1,ThuocTinh2,ThuocTinh3,TongLuong\n";
-    out << std::fixed << std::setprecision(0);
 
     for (const NhanVien* nv : danhSach) {
         if (nv == nullptr) continue;
-
-        if (const QuanLy* ql = dynamic_cast<const QuanLy*>(nv)) {
-            out << ql->getLoaiNV() << ","
-                << ql->getMaNV() << ","
-                << ql->getHoTen() << ","
-                << ql->getPhongBan() << ","
-                << ql->getLuongCoBan() << ","
-                << ql->getPhuCapChucVu() << ","
-                << ql->getThuongKPI() << ","
-                << ql->tinhLuong() << "\n";
-        }
-        else if (const NhanVienFullTime* ft = dynamic_cast<const NhanVienFullTime*>(nv)) {
-            out << ft->getLoaiNV() << ","
-                << ft->getMaNV() << ","
-                << ft->getHoTen() << ","
-                << ft->getPhongBan() << ","
-                << ft->getLuongCoBan() << ","
-                << ft->getPhuCap() << ","
-                << ft->getSoNgayNghi() << ","
-                << ft->tinhLuong() << "\n";
-        }
-        else if (const NhanVienPartTime* pt = dynamic_cast<const NhanVienPartTime*>(nv)) {
-            out << pt->getLoaiNV() << ","
-                << pt->getMaNV() << ","
-                << pt->getHoTen() << ","
-                << pt->getPhongBan() << ","
-                << std::defaultfloat << std::setprecision(6) << pt->getSoGioLam() << ","
-                << std::fixed << std::setprecision(0) << pt->getDonGiaGio() << ",,"
-                << pt->tinhLuong() << "\n";
-        }
-        else if (const NhanVienKinhDoanh* kd = dynamic_cast<const NhanVienKinhDoanh*>(nv)) {
-            out << kd->getLoaiNV() << ","
-                << kd->getMaNV() << ","
-                << kd->getHoTen() << ","
-                << kd->getPhongBan() << ","
-                << kd->getLuongCoBan() << ","
-                << kd->getDoanhSo() << ","
-                << std::defaultfloat << std::setprecision(6) << kd->getPhanTramHoaHong() << ","
-                << std::fixed << std::setprecision(0) << kd->tinhLuong() << "\n";
-        }
-        else {
-            out << nv->getLoaiNV() << ","
-                << nv->getMaNV() << ","
-                << nv->getHoTen() << ","
-                << nv->getPhongBan() << ",,,,"
-                << nv->tinhLuong() << "\n";
-        }
+        out << nv->toCSV() << "\n"; // Goi ham ao (da hinh)
     }
 
     out.close();
